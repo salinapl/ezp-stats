@@ -336,7 +336,7 @@ try:
 						cl.loc : l[csv_in["local"]] 
 					}
 					df_row = pd.Series(l_row)
-					df = df.append(df_row, ignore_index=True)
+					df = pd.concat([df, df_row.to_frame().T], ignore_index=True)
 		df = df[[cl.dt0, cl.usr, cl.sad, cl.dad, cl.loc]]
 		logging.debug(f'Loaded logfiles into DataFrame')
 		return df
@@ -421,7 +421,7 @@ try:
 		for i in cd.monthcalendar(int(y), int(m)):
 			w_mask = tdf['wknum'] == str(w_line)
 			week_list = pd.Series(i, index=cdf.columns)
-			cdf = cdf.append(week_list, ignore_index=True)
+			cdf = pd.concat([cdf, week_list.to_frame().T], ignore_index=True)
 			cdf = cdf.replace({0 : ''})
 			val_list = {
 				'Sun' : '', 
@@ -439,7 +439,7 @@ try:
 			if int(w_line) < int(date_fmt(end,6)):
 				w_line = int(w_line) + 1
 			val_list.update(w_list)
-			cdf = cdf.append(val_list, ignore_index=True)
+			cdf = pd.concat([cdf, pd.DataFrame([val_list])], ignore_index=True)
 		page = cdf.to_html(
 			index=False,
 			classes='calendar'
@@ -480,7 +480,7 @@ try:
 		tdf['sess0'] = tdf[cl.dt0].groupby(tdf[cl.dt0]).transform('count')
 		tdf = pd.DataFrame(tdf).drop_duplicates().reset_index(drop=True)
 		tdf = pd.DataFrame(tdf).drop(columns='day_index')
-		tdf = tdf.set_axis(['Weekdays','Sessions'], axis=1, inplace=False)
+		tdf = tdf.set_axis(['Weekdays','Sessions'], axis=1, copy=False)
 		page = tdf.to_html(index=False).replace('border="1"','border="0"')
 		html.write(title)
 		html.write(page)
@@ -492,7 +492,7 @@ try:
 		tdf['sess0'] = tdf[cl.dt0].groupby(tdf[cl.dt0]).transform('count')
 		tdf = tdf.sort_values(cl.dt0)
 		tdf = pd.DataFrame(tdf).drop_duplicates().reset_index(drop=True)
-		tdf = tdf.set_axis(['Hour','Sessions'], axis=1, inplace=False)
+		tdf = tdf.set_axis(['Hour','Sessions'], axis=1, copy=False)
 		page = tdf.to_html(index=False).replace('border="1"','border="0"')
 		html.write(title)
 		html.write(page)
@@ -506,7 +506,7 @@ try:
 		#tdf = tdf.replace({cl.loc: loc_dict})
 		tdf['sess0'] = tdf.groupby(cl.loc)[cl.loc].transform('count')
 		tdf = tdf.drop_duplicates().reset_index(drop=True)
-		tdf = tdf.set_axis(['Location','Sessions'], axis=1, inplace=False)
+		tdf = tdf.set_axis(['Location','Sessions'], axis=1, copy=False)
 		tdf = tdf.replace(to_replace={
 			1:'Library Session', 
 			0:'Remote Session'
@@ -540,7 +540,7 @@ try:
 		tdf = pd.DataFrame(tdf).drop(columns=[cl.usr,cl.loc])
 		tdf = pd.DataFrame(tdf).drop_duplicates().reset_index(drop=True)
 		tdf = tdf.sort_values(tdf.columns[1],ascending=False)
-		tdf = tdf.set_axis(htm_cfg["resource_col"], axis=1, inplace=False)
+		tdf = tdf.set_axis(htm_cfg["resource_col"], axis=1, copy=False)
 		page = tdf.to_html(index=False).replace('border="1"','border="0"')
 		html.write(title)
 		html.write(page)
