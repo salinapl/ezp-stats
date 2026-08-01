@@ -480,7 +480,7 @@ try:
 		tdf['sess0'] = tdf[cl.dt0].groupby(tdf[cl.dt0]).transform('count')
 		tdf = pd.DataFrame(tdf).drop_duplicates().reset_index(drop=True)
 		tdf = pd.DataFrame(tdf).drop(columns='day_index')
-		tdf = tdf.set_axis(['Weekdays','Sessions'], axis=1, copy=False)
+		tdf.columns = ['Weekdays', 'Sessions']
 		page = tdf.to_html(index=False).replace('border="1"','border="0"')
 		html.write(title)
 		html.write(page)
@@ -492,7 +492,7 @@ try:
 		tdf['sess0'] = tdf[cl.dt0].groupby(tdf[cl.dt0]).transform('count')
 		tdf = tdf.sort_values(cl.dt0)
 		tdf = pd.DataFrame(tdf).drop_duplicates().reset_index(drop=True)
-		tdf = tdf.set_axis(['Hour','Sessions'], axis=1, copy=False)
+		tdf.columns = ['Hour', 'Sessions']
 		page = tdf.to_html(index=False).replace('border="1"','border="0"')
 		html.write(title)
 		html.write(page)
@@ -506,7 +506,7 @@ try:
 		#tdf = tdf.replace({cl.loc: loc_dict})
 		tdf['sess0'] = tdf.groupby(cl.loc)[cl.loc].transform('count')
 		tdf = tdf.drop_duplicates().reset_index(drop=True)
-		tdf = tdf.set_axis(['Location','Sessions'], axis=1, copy=False)
+		tdf.columns = ['Location', 'Sessions']
 		tdf = tdf.replace(to_replace={
 			1:'Library Session', 
 			0:'Remote Session'
@@ -540,7 +540,7 @@ try:
 		tdf = pd.DataFrame(tdf).drop(columns=[cl.usr,cl.loc])
 		tdf = pd.DataFrame(tdf).drop_duplicates().reset_index(drop=True)
 		tdf = tdf.sort_values(tdf.columns[1],ascending=False)
-		tdf = tdf.set_axis(htm_cfg["resource_col"], axis=1, copy=False)
+		tdf.columns = htm_cfg["resource_col"]
 		page = tdf.to_html(index=False).replace('border="1"','border="0"')
 		html.write(title)
 		html.write(page)
